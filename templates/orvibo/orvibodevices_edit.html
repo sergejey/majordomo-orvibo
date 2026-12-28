@@ -18,9 +18,9 @@
 <!-- TYPE (int) -->
 <div class="form-group">
  <label class="col-lg-3 control-label"[#if ERR_TYPE#] style="color:red;font-weight:bold"[#endif#]>
- TYPE:
+ <#LANG_TYPE#>:
  </label>
- <div class="col-lg-4">[#if TYPE="1"#]IR/RF Transmitter[#else#]Socket[#endif#]</div>
+ <div class="col-lg-4">[#if TYPE="1"#]<#LANG_ORVIBO_TYPE_IR#>[#else#]<#LANG_ORVIBO_TYPE_SOCKET#>[#endif#]</div>
 </div>
 <!-- MAC (char) -->
 <div class="form-group">
@@ -43,7 +43,7 @@
 
  function updateIRTimeout() {
   clearTimeout(learnTimer);
-  $('#value_ir').html('Learning '+learningTime+' s');
+  $('#value_ir').html('<#LANG_ORVIBO_LEARNING#> '+learningTime+' s');
   learningTime-=1;
   if (learningTime>0) {
    learnTimer=setTimeout('updateIRTimeout();', 1000);
@@ -67,7 +67,7 @@
 
  function updateRFTimeout() {
   clearTimeout(learnTimer);
-  $('#value_rf').html('Learning '+learningTime+' s');
+  $('#value_rf').html('<#LANG_ORVIBO_LEARNING#> '+learningTime+' s');
   learningTime-=1;
   if (learningTime>0) {
    learnTimer=setTimeout('updateRFTimeout();', 1000);
@@ -129,13 +129,13 @@
 
 <div class="form-group">
  <label class="col-lg-3 control-label">
- Value IR:
+ <#LANG_ORVIBO_VALUE_IR#>
  </label>
  <div class="col-lg-4">
  <span id='value_ir'>[#VALUE_IR#]</span> 
- <a href="#" class="btn btn-default" id='learnir_button' onClick="return learnIR();">Learn IR</a>
+ <a href="#" class="btn btn-default" id='learnir_button' onClick="return learnIR();"><#LANG_ORVIBO_LEARN_IR#></a>
  [#if VALUE_IR!=""#]
- <a href="#" class="btn btn-default" id='sendir_button' onClick="return sendIR();">Test IR</a>
+ <a href="#" class="btn btn-default" id='sendir_button' onClick="return sendIR();"><#LANG_ORVIBO_TEST_IR#></a>
  <div>callAPI('/api/module/orvibo','GET',array('id'=>[#ID#],'ir'=>'[#VALUE_IR#]'));</div>
  [#endif#]
  </div>
@@ -144,10 +144,10 @@
 <!-- STATUS (int) -->
 <div class="form-group">
  <label class="col-lg-3 control-label">
- Value RF:
+ <#LANG_ORVIBO_VALUE_RF#>
  </label>
  <div class="col-lg-4">
-  <span id='value_rf'>[#VALUE_RF#]</span> <a href="#" class="btn btn-default" id='learnrf_button' onClick="return learnRF();">Learn RF</a>
+  <span id='value_rf'>[#VALUE_RF#]</span> <a href="#" class="btn btn-default" id='learnrf_button' onClick="return learnRF();"><#LANG_ORVIBO_LEARN_RF#></a>
   [#if VALUE_RF!=""#]
   <div>callAPI('/api/module/orvibo','GET',array('id'=>[#ID#],'rf'=>'[#VALUE_RF#]'));</div>
   [#endif#]
@@ -160,10 +160,10 @@
 <!-- STATUS (int) -->
 <div class="form-group">
  <label class="col-lg-3 control-label"[#if ERR_STATUS#] style="color:red;font-weight:bold"[#endif#]>
- Value:
+ <#LANG_ORVIBO_VALUE#>
  </label>
  <div class="col-lg-4"><span id="switch_status">[#STATUS#]</span>
- <a href="#" class="btn btn-default" id='switch_button' onClick="return switchSocket();">Switch</a>
+ <a href="#" class="btn btn-default" id='switch_button' onClick="return switchSocket();"><#LANG_ORVIBO_SWITCH#></a>
  </div>
 </div>
 [#endif TYPE#]
@@ -206,14 +206,14 @@
 
  <div class="form-group">
   <label class="col-lg-3 control-label"[#if ERR_LINKED_METHOD_RF#] style="color:red;font-weight:bold"[#endif#]>
-   <#LANG_METHOD#> (Button pressed):
+   <#LANG_METHOD#> (<#LANG_ORVIBO_BUTTON_PRESSED#>):
   </label>
   <div class="col-lg-4"><input type="text" class="form-control" name="linked_method_button" id='linked_method_button' value="[#LINKED_METHOD_BUTTON#]" ></div>
  </div>
 
  <div class="form-group">
   <label class="col-lg-3 control-label">
-   Button pressed code:
+   <#LANG_ORVIBO_BUTTON_PRESSED_CODE#>
   </label>
   [#module name="blockly_code" system_name="orvibobutton<#ID#>" code_field="button_code" action=""#]
   <div class="col-lg-4"><textarea name="button_code" id="button_code" class="form-control">[#BUTTON_CODE#]</textarea></div>
@@ -249,9 +249,9 @@
 <div class="form-group">
         <div class="col-lg-offset-3 col-lg-4">
  [#if ID!=""#]
- <button type="submit" name="subm" value="Submit" class="btn btn-primary"><#LANG_SUBMIT#></button>
+ <button type="submit" name="subm" value="<#LANG_SUBMIT#>" class="btn btn-primary"><#LANG_SUBMIT#></button>
  [#else ID#]
- <button type="submit" name="subm" value="Add" class="btn btn-primary">Add</button>
+ <button type="submit" name="subm" value="<#LANG_ADD#>" class="btn btn-primary"><#LANG_ADD#></button>
  [#endif ID#]
  <a href="?" class="btn btn-default "><#LANG_CANCEL#></a>
 <input type="hidden" name="id" value="<#ID#>">
