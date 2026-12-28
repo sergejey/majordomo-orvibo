@@ -15,10 +15,10 @@ include_once(DIR_MODULES . "control_modules/control_modules.class.php");
 
 $ctl = new control_modules();
 
-echo date("H:i:s") . " running " . basename(__FILE__) . "\n";
-
 include_once(DIR_MODULES . 'orvibo/orvibo.class.php');
 $orvibo = new orvibo();
+
+echo date("H:i:s") . ' ' . sprintf($orvibo->t('ORVIBO_LOG_RUNNING', 'running %s'), basename(__FILE__)) . "\n";
 
 $orvibo->getConfig();
 if (!$orvibo->config['API_ENABLE']) {
@@ -35,20 +35,20 @@ if (!($sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP))) {
     $errorcode = socket_last_error();
     $errormsg = socket_strerror($errorcode);
 
-    die("Couldn't create socket: [$errorcode] $errormsg \n");
+    die(sprintf($orvibo->t('ORVIBO_LOG_CREATE_FAIL', 'Couldn\'t create socket: [%s] %s'), $errorcode, $errormsg) . " \n");
 }
 
-echo "Socket created \n";
+echo $orvibo->t('ORVIBO_LOG_SOCKET_CREATED', 'Socket created') . " \n";
 
 // Bind the source address
 if (!socket_bind($sock, $orvibo->ip, $orvibo->port)) {
     $errorcode = socket_last_error();
     $errormsg = socket_strerror($errorcode);
 
-    die("Could not bind socket : [$errorcode] $errormsg \n");
+    die(sprintf($orvibo->t('ORVIBO_LOG_BIND_FAIL', 'Could not bind socket : [%s] %s'), $errorcode, $errormsg) . " \n");
 }
 
-echo "Socket bind (" . $orvibo->ip . ":" . $orvibo->port . ") OK \n";
+echo sprintf($orvibo->t('ORVIBO_LOG_SOCKET_BIND_OK', 'Socket bind (%s:%s) OK'), $orvibo->ip, $orvibo->port) . " \n";
 
 socket_set_option($sock, SOL_SOCKET, SO_BROADCAST, 1);
 
@@ -107,4 +107,4 @@ while (1) {
 
 socket_close($sock);
 
-DebMes("Unexpected close of cycle: " . basename(__FILE__));
+DebMes(sprintf($orvibo->t('ORVIBO_LOG_UNEXPECTED_CLOSE', 'Unexpected close of cycle: %s'), basename(__FILE__)));

@@ -1,15 +1,15 @@
 <div class="row">
  <div class="col-md-6">
- Module status:
+ <#LANG_ORVIBO_MODULE_STATUS#>
  [#if API_ENABLE="1"#]
- <span style="color:green">ENABLED</span>
+ <span style="color:green"><#LANG_ORVIBO_ENABLED#></span>
  [#else API_ENABLE#]
- <span style="color:red">DISABLED</span>
+ <span style="color:red"><#LANG_ORVIBO_DISABLED#></span>
  [#endif#]
  [ <a href="#" onClick="$('#api_settings').toggle();return false;"><#LANG_SETUP#></a> ]
 
  [#if API_ENABLE="1"#]
- [ <a href="?view_mode=discover">Discover</a> ]
+ [ <a href="?view_mode=discover"><#LANG_ORVIBO_DISCOVER#></a> ]
  [#endif#]
  [#if ERROR!=""#]<div><font color="red">[#ERROR#]</font></div>[#endif#]
   </div>
@@ -23,7 +23,7 @@
 <fieldset>
 <div class="form-group">
  <label class="control-label"[#if ERR_API_URL#] style="color:red;font-weight:bold"[#endif#]>
- API Host (local IP address):
+ <#LANG_ORVIBO_API_HOST#>
  (*)
  </label>
  <div class="controls"><input type="text" name="api_url" value="<#API_URL#>" class="input"></div>
@@ -31,7 +31,7 @@
 
 <div class="form-group">
  <label class="control-label"[#if ERR_API_PORT#] style="color:red;font-weight:bold"[#endif#]>
- API Enable:
+ <#LANG_ORVIBO_API_ENABLE#>
  (*)
  </label>
  <div class="controls">
@@ -72,8 +72,8 @@
  <td style="vertical-align:middle" width="1%" nowrap>
   <div style="width:120px">
   [#if "<#ACTION#>"=="admin"#]
-   <a href="?view_mode=edit_orvibodevices&id=[#ID#]" class="btn btn-default" title="Edit"><i class="glyphicon glyphicon-pencil"></i></a>
-    <a href="?view_mode=delete_orvibodevices&id=[#ID#]" onClick="return confirm('Are you sure?')" class="btn btn-default" title="Delete"><i class="glyphicon glyphicon-remove"></i></a>
+   <a href="?view_mode=edit_orvibodevices&id=[#ID#]" class="btn btn-default" title="<#LANG_EDIT#>"><i class="glyphicon glyphicon-pencil"></i></a>
+    <a href="?view_mode=delete_orvibodevices&id=[#ID#]" onClick="return confirm('<#LANG_ARE_YOU_SURE#>')" class="btn btn-default" title="<#LANG_DELETE#>"><i class="glyphicon glyphicon-remove"></i></a>
   [#endif ACTION#]
   </div>
  </td>
@@ -87,7 +87,7 @@
 <!-- / search results (list) -->
 [#else RESULT#]
 <p>
-<font color="red">No records found.</font>
+<font color="red"><#LANG_NO_RECORDS_FOUND#></font>
 </p>
 [#endif RESULT#]
 <!-- / results -->

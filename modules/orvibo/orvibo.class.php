@@ -26,6 +26,42 @@ function orvibo() {
   $this->checkInstalled();
 }
 /**
+* Load the module dictionary on demand for API/cron contexts.
+*
+* @access private
+*/
+private function loadLanguage() {
+  static $loaded = false;
+  if ($loaded) {
+   return;
+  }
+  $loaded = true;
+  if (!defined('ROOT')) {
+   return;
+  }
+  $lang = defined('SETTINGS_SITE_LANGUAGE') ? strtolower((string)SETTINGS_SITE_LANGUAGE) : '';
+  if ($lang == 'ua') {
+   $lang = 'uk';
+  }
+  $prefix = ROOT . 'languages/' . $this->name . '_';
+  if ($lang != '' && file_exists($prefix . $lang . '.php')) {
+   include_once($prefix . $lang . '.php');
+  }
+  if (file_exists($prefix . 'default.php')) {
+   include_once($prefix . 'default.php');
+  }
+}
+/**
+* Localized module text with English fallback.
+*
+* @access public
+*/
+function t($key, $default = '') {
+  $this->loadLanguage();
+  $name = 'LANG_' . $key;
+  return defined($name) ? constant($name) : $default;
+}
+/**
 * saveParams
 *
 * Saving module parameters
@@ -255,7 +291,7 @@ function sendIR($id, $code) {
  $this->getConfig();
  $this->port=10000;
 
- DebMes("Sending IR: ".$code,'orvibo');
+ DebMes(sprintf($this->t('ORVIBO_LOG_SENDING_IR', 'Sending IR: %s'), $code), 'orvibo');
  //$rec['MAC']='ACCF232A5FFA';
 
  $code=trim(str_replace(' ', '', $code));
@@ -301,7 +337,7 @@ function sendIR($id, $code) {
   {
      $errorcode = socket_last_error();
      $errormsg = socket_strerror($errorcode);
-     die("Couldn't create socket: [$errorcode] $errormsg \n");
+     die(sprintf($this->t('ORVIBO_LOG_CREATE_FAIL', 'Couldn\'t create socket: [%s] %s'), $errorcode, $errormsg) . " \n");
   }
 
   $payload = $this->makePayload(array(0x68, 0x64));
@@ -364,7 +400,7 @@ function sendRF($id, $code, $rfState=0x01) {
   {
      $errorcode = socket_last_error();
      $errormsg = socket_strerror($errorcode);
-     die("Couldn't create socket: [$errorcode] $errormsg \n");
+     die(sprintf($this->t('ORVIBO_LOG_CREATE_FAIL', 'Couldn\'t create socket: [%s] %s'), $errorcode, $errormsg) . " \n");
   }
 
   $payload = $this->makePayload(array(0x68, 0x64));
@@ -403,7 +439,7 @@ function setStatus($id, $status) {
   {
      $errorcode = socket_last_error();
      $errormsg = socket_strerror($errorcode);
-     die("Couldn't create socket: [$errorcode] $errormsg \n");
+     die(sprintf($this->t('ORVIBO_LOG_CREATE_FAIL', 'Couldn\'t create socket: [%s] %s'), $errorcode, $errormsg) . " \n");
   }
 
   $payload = $this->makePayload(array(0x68, 0x64, 0x00, 0x17, 0x64, 0x63)).
@@ -442,8 +478,8 @@ function setIRLearning($id) {
   {
      $errorcode = socket_last_error();
      $errormsg = socket_strerror($errorcode);
-     DebMes("Error setting IR learning mode",'orvibo');
-     die("Couldn't create socket: [$errorcode] $errormsg \n");
+     DebMes($this->t('ORVIBO_LOG_LEARN_ERROR', 'Error setting IR learning mode'), 'orvibo');
+     die(sprintf($this->t('ORVIBO_LOG_CREATE_FAIL', 'Couldn\'t create socket: [%s] %s'), $errorcode, $errormsg) . " \n");
   }
 
   //payload = payload.concat(['0x68', '0x64', '0x00', '0x18', '0x6c', '0x73'], this.hex2ba(hosts[index].macaddress), twenties, ['0x01', '0x00', '0x00', '0x00', '0x00', '0x00']);
@@ -452,7 +488,7 @@ function setIRLearning($id) {
   socket_sendto($sock, $payload, strlen($payload), 0, $rec['IP'], $this->port); 
   socket_close($sock);
 
-     DebMes("IR learning mode asked",'orvibo');
+     DebMes($this->t('ORVIBO_LOG_LEARN_ASKED', 'IR learning mode asked'), 'orvibo');
 
  }
 }
@@ -471,7 +507,7 @@ function setRFLearning($id) {
   {
      $errorcode = socket_last_error();
      $errormsg = socket_strerror($errorcode);
-     die("Couldn't create socket: [$errorcode] $errormsg \n");
+     die(sprintf($this->t('ORVIBO_LOG_CREATE_FAIL', 'Couldn\'t create socket: [%s] %s'), $errorcode, $errormsg) . " \n");
   }
 
   $payload = $this->makePayload(array(0x68, 0x64, 0x00, 0x18, 0x72, 0x66)).
@@ -539,9 +575,9 @@ function setRFLearning($id) {
 * @access public
 */
  function discover($sock) {
-     DebMes("Sending discovery packet",'orvibo');
+     DebMes($this->t('ORVIBO_LOG_DISCOVER', 'Sending discovery packet'), 'orvibo');
      $payload = $this->makePayload(array(0x68, 0x64, 0x00, 0x06, 0x71, 0x61));
-     echo date('H:i:s')." Sending multicast: ".$this->binaryToString($payload)."\n";
+     echo date('H:i:s').' '.sprintf($this->t('ORVIBO_LOG_MULTICAST', 'Sending multicast: %s'), $this->binaryToString($payload))."\n";
      socket_sendto($sock, $payload, strlen($payload), 0, '255.255.255.255', $this->port); 
  }
 
@@ -564,7 +600,7 @@ function setRFLearning($id) {
       $macAddress = substr($message, strpos($message, 'accf'),12);
      }
      if (!$macAddress) {
-         DebMes("Unknown macAddress from $remote_ip: ".$message,'orvibo');
+         DebMes(sprintf($this->t('ORVIBO_LOG_UNKNOWN_MAC', 'Unknown macAddress from %s: %s'), $remote_ip, $message), 'orvibo');
       return;
      }
 
@@ -572,7 +608,7 @@ function setRFLearning($id) {
      $command=substr($message, 8,4);
      $rec=SQLSelectOne("SELECT * FROM orvibodevices WHERE MAC LIKE '".DBSafe($macAddress)."'");
 
-     DebMes("Command from ".$rec['TITLE']." : ".$command,'orvibo');
+     DebMes(sprintf($this->t('ORVIBO_LOG_COMMAND', 'Command from %s : %s'), $rec['TITLE'], $command), 'orvibo');
 
      if (!$rec['ID'] && $command!='7161') {
       //echo date('H:i:s')." Unknown device.";
@@ -618,7 +654,7 @@ function setRFLearning($id) {
        $payload.=$this->makePayload($this->HexStringToArray($rec['MAC']));
        $payload.=$this->makePayload($twenties);
        $payload.=$this->makePayload(array(0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00));
-       echo date('H:i:s')." Sending name request: ".$this->binaryToString($payload)."\n";
+       echo date('H:i:s').' '.sprintf($this->t('ORVIBO_LOG_NAME_REQUEST', 'Sending name request: %s'), $this->binaryToString($payload))."\n";
        socket_sendto($sock, $payload, strlen($payload), 0, $rec['IP'], $this->port); 
        */
       }
@@ -671,7 +707,7 @@ function setRFLearning($id) {
         $rec['VALUE_IR']=$code;
         $rec['UPDATED']=date('Y-m-d H:i:s');
         SQLUpdate('orvibodevices', $rec);
-           DebMes("Learning result: ".$code,'orvibo');
+           DebMes(sprintf($this->t('ORVIBO_LOG_LEARN_RESULT', 'Learning result: %s'), $code), 'orvibo');
 
         if ($rec['LINKED_OBJECT'] && $rec['LINKED_PROPERTY']) {
          setGlobal($rec['LINKED_OBJECT'].'.'.$rec['LINKED_PROPERTY'], $rec['VALUE_IR'], array($this->name=>'0'));
